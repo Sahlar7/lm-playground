@@ -36,6 +36,7 @@ def build_tokenizer(raw, train_corpus, out_dir):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
+    parser.add_argument("--prompts", nargs="*", default=["The history of", "In the United States", "The game began"])
     args = parser.parse_args()
 
     raw, model_cfg, train_cfg = load_config(args.config, GPTConfig)
@@ -60,7 +61,7 @@ def main():
     checkpoint = train(model, train_dataset, val_dataset, train_cfg, device)
 
     model.load_state_dict(torch.load(checkpoint, map_location=device))
-    for prompt in ["The history of", "In the United States", "The game began"]:
+    for prompt in args.prompts:
         print(generate(model, tokenizer, prompt, max_new_tokens=50))
         print()
 
